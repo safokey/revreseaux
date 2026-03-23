@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Infrastructure & Sécurité - R4.01</title>
+    <style>
+        /* ============================================
+           VARIABLES CSS & RESET
+        ============================================ */
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --error: #ef4444;
+            --error-light: #fee2e2;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============================================
+           BASE STYLES
+        ============================================ */
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ============================================
+           HEADER
+        ============================================ */
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            margin-bottom: 30px;
+            border-radius: 0 0 var(--radius) var(--radius);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        /* ============================================
+           PROGRESS BAR
+        ============================================ */
+        .progress-container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: var(--border);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .stat-value.success { color: var(--success); }
+        .stat-value.error { color: var(--error); }
+
+        /* ============================================
+           QUIZ CARD
+        ============================================ */
+        .quiz-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .question-text code {
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.95em;
+            color: var(--primary-dark);
+        }
+
+        /* ============================================
+           ANSWERS
+        ============================================ */
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eff6ff;
+            transform: translateX(5px);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .answer-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .answer-btn.correct {
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+
+        .answer-btn.correct .answer-letter {
+            background: var(--success);
+        }
+
+        .answer-btn.incorrect {
+            border-color: var(--error);
+            background: var(--error-light);
+        }
+
+        .answer-btn.incorrect .answer-letter {
+            background: var(--error);
+        }
+
+        .answer-btn.reveal-correct {
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+
+        .answer-btn.reveal-correct .answer-letter {
+            background: var(--success);
+        }
+
+        /* ============================================
+           FEEDBACK
+        ============================================ */
+        .feedback {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: var(--radius);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .feedback.correct {
+            background: var(--success-light);
+            border-left: 4px solid var(--success);
+        }
+
+        .feedback.incorrect {
+            background: var(--error-light);
+            border-left: 4px solid var(--error);
+        }
+
+        .feedback-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .feedback.correct .feedback-title { color: var(--success); }
+        .feedback.incorrect .feedback-title { color: var(--error); }
+
+        .feedback-explanation {
+            color: var(--text);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .feedback-explanation code {
+            background: rgba(0,0,0,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* ============================================
+           BUTTONS
+        ============================================ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ============================================
+           SCREENS
+        ============================================ */
+        .screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .screen-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .screen h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .screen p {
+            color: var(--text-light);
+            margin-bottom: 30px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .result-score {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+
+        .result-score.perfect {
+            color: var(--success);
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .retry-info {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: var(--radius);
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .retry-info p {
+            color: #92400e;
+            margin: 0;
+        }
+
+        /* ============================================
+           MODE SELECTION
+        ============================================ */
+        .mode-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .mode-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .mode-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .mode-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mode-card p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* ============================================
+           RESPONSIVE
+        ============================================ */
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+
+            header h1 {
+                font-size: 1.4rem;
+            }
+
+            .quiz-card {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .answer-btn {
+                padding: 12px 15px;
+                font-size: 0.95rem;
+            }
+
+            .stats {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* ============================================
+           ANIMATIONS BONUS
+        ============================================ */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+
+        .confetti {
+            position: fixed;
+            font-size: 2rem;
+            animation: confetti 1s ease forwards;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🔥 Quiz Infrastructure & Sécurité</h1>
+        <p>R4.01 - Révision interactive avec apprentissage adaptatif</p>
+    </header>
+
+    <div class="container">
+        <!-- ÉCRAN D'ACCUEIL -->
+        <div id="welcome-screen" class="screen">
+            <div class="screen-icon">🛡️</div>
+            <h2>Bienvenue !</h2>
+            <p>Testez vos connaissances sur les infrastructures de sécurité réseau avec des QCM intelligents.</p>
+            
+            <div class="mode-cards">
+                <div class="mode-card" onclick="startQuiz('series')">
+                    <h3>📚 Mode Série</h3>
+                    <p>5 questions à la fois. Les erreurs sont reposées jusqu'à réussite complète.</p>
+                </div>
+                <div class="mode-card" onclick="startQuiz('infinite')">
+                    <h3>♾️ Mode Infini</h3>
+                    <p>Entraînement continu avec toutes les questions mélangées aléatoirement.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN DE QUIZ -->
+        <div id="quiz-screen" class="hidden">
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span id="progress-text">Question 1/5</span>
+                    <span id="series-info">Série 1</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="stat-correct">0</div>
+                        <div class="stat-label">Correctes</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value error" id="stat-wrong">0</div>
+                        <div class="stat-label">Erreurs</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="stat-remaining">5</div>
+                        <div class="stat-label">Restantes</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quiz-card" id="quiz-card">
+                <span class="question-number" id="question-number">Question 1</span>
+                <p class="question-text" id="question-text"></p>
+                <div class="answers" id="answers"></div>
+                <div class="feedback hidden" id="feedback">
+                    <div class="feedback-title" id="feedback-title"></div>
+                    <p class="feedback-explanation" id="feedback-explanation"></p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary hidden" id="next-btn" onclick="nextQuestion()">
+                        Question suivante →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN DE RÉSULTAT DE SÉRIE -->
+        <div id="result-screen" class="hidden">
+            <div class="result-card">
+                <div class="screen-icon" id="result-icon">🎯</div>
+                <h2 id="result-title">Série terminée !</h2>
+                <div class="result-score" id="result-score">4/5</div>
+                <p class="result-message" id="result-message"></p>
+                
+                <div class="retry-info hidden" id="retry-info">
+                    <p><strong>⚠️ Questions à revoir :</strong> <span id="retry-count">1</span> question(s) incorrecte(s) seront reposées.</p>
+                </div>
+
+                <div class="action-buttons" style="justify-content: center; margin-top: 30px;">
+                    <button class="btn btn-primary" id="continue-btn" onclick="continueQuiz()">
+                        Continuer →
+                    </button>
+                    <button class="btn btn-secondary" onclick="backToMenu()">
+                        🏠 Menu principal
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN DE VICTOIRE FINALE -->
+        <div id="victory-screen" class="hidden">
+            <div class="result-card">
+                <div class="screen-icon">🏆</div>
+                <h2>Félicitations !</h2>
+                <div class="result-score perfect">100%</div>
+                <p class="result-message">Vous avez maîtrisé toutes les questions de cette série !</p>
+                
+                <div class="action-buttons" style="justify-content: center; margin-top: 30px;">
+                    <button class="btn btn-success" onclick="startQuiz('series')">
+                        🔄 Nouvelle série
+                    </button>
+                    <button class="btn btn-secondary" onclick="backToMenu()">
+                        🏠 Menu principal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // BASE DE DONNÉES DES QUESTIONS
+        // ============================================
+        const questionsDB = [
+            // SECTION 1: CONCEPTS FONDAMENTAUX
+            {
+                id: 1,
+                question: "Quelle est la politique de sécurité recommandée pour un firewall ?",
+                answers: [
+                    "Tout autoriser par défaut et bloquer au cas par cas",
+                    "Tout bloquer par défaut et autoriser au cas par cas",
+                    "Autoriser uniquement le trafic HTTP et HTTPS",
+                    "Laisser le firewall en mode automatique"
+                ],
+                correct: 1,
+                explanation: "La politique restrictive (DROP par défaut) est recommandée : 'Tout ce qui n'est pas explicitement autorisé est INTERDIT'. Cela évite les failles par oubli d'interdiction."
+            },
+            {
+                id: 2,
+                question: "Quelle faiblesse fondamentale du protocole IP permet le spoofing ?",
+                answers: [
+                    "Le chiffrement faible des données",
+                    "L'absence d'authentification de l'adresse source",
+                    "La taille limitée des paquets",
+                    "La lenteur du routage"
+                ],
+                correct: 1,
+                explanation: "IP n'a pas de mécanisme d'authentification de l'adresse source. N'importe qui peut forger un paquet avec une fausse adresse IP source (spoofing)."
+            },
+            {
+                id: 3,
+                question: "Qu'est-ce qu'un flux réseau pour un firewall ?",
+                answers: [
+                    "La vitesse de transfert des données",
+                    "Un ensemble de paquets partageant les mêmes caractéristiques (IPs, ports, protocole, état)",
+                    "Le chemin physique emprunté par les câbles",
+                    "La quantité de données transférées par seconde"
+                ],
+                correct: 1,
+                explanation: "Un flux = ensemble de paquets définis par : adresses source/destination, ports source/destination, protocole, interface et état de connexion."
+            },
+            {
+                id: 4,
+                question: "Quel principe de sécurité consiste à n'autoriser que le strict nécessaire ?",
+                answers: [
+                    "Défense en profondeur",
+                    "Cloisonnement",
+                    "Moindre privilège",
+                    "Filtrage périmétrique"
+                ],
+                correct: 2,
+                explanation: "Le principe du moindre privilège (least privilege) impose de n'accorder que les droits strictement nécessaires à l'accomplissement d'une tâche."
+            },
+            {
+                id: 5,
+                question: "Que signifie 'défense en profondeur' ?",
+                answers: [
+                    "Utiliser un firewall très puissant",
+                    "Placer plusieurs couches de sécurité successives",
+                    "Enterrer les serveurs dans un bunker",
+                    "Chiffrer toutes les communications"
+                ],
+                correct: 1,
+                explanation: "La défense en profondeur superpose plusieurs mécanismes de sécurité (FW + IDS + Proxy + Segmentation + PAM) pour qu'une faille dans une couche soit compensée par les autres."
+            },
+
+            // SECTION 2: TYPES DE FIREWALL
+            {
+                id: 6,
+                question: "Quelle est la principale limitation d'un firewall sans état (stateless) ?",
+                answers: [
+                    "Il est trop lent",
+                    "Il ne comprend pas la notion de connexion/session",
+                    "Il ne peut pas filtrer par port",
+                    "Il nécessite trop de mémoire"
+                ],
+                correct: 1,
+                explanation: "Un firewall stateless analyse chaque paquet indépendamment. Il ne sait pas si un paquet est une 'réponse' légitime à une connexion existante."
+            },
+            {
+                id: 7,
+                question: "Qu'est-ce que la table conntrack dans un firewall stateful ?",
+                answers: [
+                    "Une table des utilisateurs autorisés",
+                    "Une table de suivi des connexions actives",
+                    "Une table des adresses MAC",
+                    "Une table de routage"
+                ],
+                correct: 1,
+                explanation: "Conntrack (connection tracking) est la table qui mémorise l'état des connexions. Elle permet au firewall stateful de distinguer les paquets NEW, ESTABLISHED, RELATED et INVALID."
+            },
+            {
+                id: 8,
+                question: "À quelle couche OSI opère un WAF (Web Application Firewall) ?",
+                answers: [
+                    "Couche 2 (Liaison)",
+                    "Couche 3 (Réseau)",
+                    "Couche 4 (Transport)",
+                    "Couche 7 (Application)"
+                ],
+                correct: 3,
+                explanation: "Un WAF analyse le contenu applicatif (HTTP/HTTPS) à la couche 7. Il peut filtrer par URL, en-têtes HTTP, signatures d'attaques web, etc."
+            },
+            {
+                id: 9,
+                question: "Quel avantage majeur offre un firewall stateful par rapport à un stateless ?",
+                answers: [
+                    "Il est plus rapide",
+                    "Il autorise automatiquement les réponses aux connexions initiées",
+                    "Il consomme moins de ressources",
+                    "Il bloque tous les virus"
+                ],
+                correct: 1,
+                explanation: "Grâce à la table conntrack, un firewall stateful reconnaît les paquets ESTABLISHED et RELATED et les autorise automatiquement sans règle explicite pour chaque réponse."
+            },
+
+            // SECTION 3: IPTABLES - CHAÎNES
+            {
+                id: 10,
+                question: "Dans iptables, quelle chaîne traite les paquets DESTINÉS au firewall lui-même ?",
+                answers: [
+                    "OUTPUT",
+                    "FORWARD",
+                    "INPUT",
+                    "PREROUTING"
+                ],
+                correct: 2,
+                explanation: "INPUT traite les paquets dont la destination est le firewall lui-même. OUTPUT traite ceux émis par le firewall, et FORWARD ceux qui le traversent."
+            },
+            {
+                id: 11,
+                question: "Quelle chaîne iptables est utilisée pour les paquets qui TRAVERSENT le firewall ?",
+                answers: [
+                    "INPUT",
+                    "OUTPUT",
+                    "FORWARD",
+                    "POSTROUTING"
+                ],
+                correct: 2,
+                explanation: "FORWARD traite les paquets qui passent à travers le firewall (d'une interface à une autre), sans être destinés au firewall ni émis par lui."
+            },
+            {
+                id: 12,
+                question: "Quelle chaîne est utilisée pour le DNAT (redirection de port) ?",
+                answers: [
+                    "INPUT",
+                    "POSTROUTING",
+                    "PREROUTING",
+                    "OUTPUT"
+                ],
+                correct: 2,
+                explanation: "Le DNAT modifie l'adresse de destination AVANT la décision de routage, donc dans la chaîne PREROUTING de la table nat."
+            },
+            {
+                id: 13,
+                question: "Quelle chaîne est utilisée pour le SNAT/MASQUERADE ?",
+                answers: [
+                    "PREROUTING",
+                    "INPUT",
+                    "FORWARD",
+                    "POSTROUTING"
+                ],
+                correct: 3,
+                explanation: "Le SNAT modifie l'adresse source APRÈS la décision de routage, donc dans la chaîne POSTROUTING de la table nat."
+            },
+
+            // SECTION 4: ÉTATS CONNTRACK
+            {
+                id: 14,
+                question: "Quel état conntrack correspond au PREMIER paquet d'une nouvelle connexion ?",
+                answers: [
+                    "ESTABLISHED",
+                    "RELATED",
+                    "NEW",
+                    "INVALID"
+                ],
+                correct: 2,
+                explanation: "NEW indique le premier paquet d'une connexion (ex: SYN TCP, premier paquet UDP). Aucune session n'existe encore dans la table conntrack."
+            },
+            {
+                id: 15,
+                question: "Que doit-on TOUJOURS faire avec les paquets à l'état INVALID ?",
+                answers: [
+                    "Les accepter car ils peuvent être légitimes",
+                    "Les logger seulement",
+                    "Les DROP (rejeter silencieusement)",
+                    "Les rediriger vers un honeypot"
+                ],
+                correct: 2,
+                explanation: "Les paquets INVALID sont incohérents ou malformés. Il faut TOUJOURS les DROP car ils peuvent indiquer une attaque ou une anomalie."
+            },
+            {
+                id: 16,
+                question: "Que signifie l'état RELATED dans conntrack ?",
+                answers: [
+                    "Connexion entre deux serveurs liés",
+                    "Paquet lié à une connexion existante (ex: erreur ICMP, canal data FTP)",
+                    "Connexion établie depuis plus d'une heure",
+                    "Paquet provenant d'une adresse connue"
+                ],
+                correct: 1,
+                explanation: "RELATED désigne un paquet lié à une connexion existante mais pas partie de cette connexion (ex: message ICMP d'erreur, connexion data FTP passive)."
+            },
+            {
+                id: 17,
+                question: "Quelle règle iptables permet d'accepter les connexions déjà établies ?",
+                answers: [
+                    "iptables -A INPUT -m state --state NEW -j ACCEPT",
+                    "iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+                    "iptables -A INPUT -p tcp --syn -j ACCEPT",
+                    "iptables -A INPUT -j ACCEPT"
+                ],
+                correct: 1,
+                explanation: "Cette règle utilise le module conntrack pour accepter les paquets des connexions établies (ESTABLISHED) et liées (RELATED)."
+            },
+
+            // SECTION 5: NAT
+            {
+                id: 18,
+                question: "Quelle est la différence entre SNAT et MASQUERADE ?",
+                answers: [
+                    "SNAT est plus rapide que MASQUERADE",
+                    "SNAT utilise une IP statique, MASQUERADE une IP dynamique",
+                    "MASQUERADE ne fonctionne qu'avec IPv6",
+                    "Il n'y a aucune différence"
+                ],
+                correct: 1,
+                explanation: "SNAT nécessite de spécifier l'IP source (--to-source), utilisé avec IP statique. MASQUERADE détecte automatiquement l'IP de l'interface sortante, idéal pour IP dynamique (DHCP)."
+            },
+            {
+                id: 19,
+                question: "Pour publier un serveur web interne sur Internet, quelle combinaison de règles faut-il ?",
+                answers: [
+                    "SNAT uniquement",
+                    "DNAT uniquement",
+                    "DNAT + règle FORWARD",
+                    "MASQUERADE uniquement"
+                ],
+                correct: 2,
+                explanation: "Le DNAT redirige les paquets entrants vers le serveur interne, mais il faut AUSSI une règle FORWARD pour autoriser le trafic à traverser le firewall."
+            },
+            {
+                id: 20,
+                question: "Quelle commande active le routage IP sur Linux ?",
+                answers: [
+                    "iptables -A FORWARD -j ACCEPT",
+                    "echo 1 > /proc/sys/net/ipv4/ip_forward",
+                    "systemctl start routing",
+                    "route add default"
+                ],
+                correct: 1,
+                explanation: "Le fichier /proc/sys/net/ipv4/ip_forward contrôle le forwarding IP. Mettre 1 active le routage, indispensable pour que FORWARD fonctionne."
+            },
+            {
+                id: 21,
+                question: "Dans quelle table iptables configure-t-on le NAT ?",
+                answers: [
+                    "filter",
+                    "nat",
+                    "mangle",
+                    "raw"
+                ],
+                correct: 1,
+                explanation: "La table 'nat' gère la translation d'adresses. Les chaînes PREROUTING (DNAT) et POSTROUTING (SNAT/MASQUERADE) s'y trouvent."
+            },
+
+            // SECTION 6: ACL
+            {
+                id: 22,
+                question: "Où doit-on placer une ACL standard Cisco ?",
+                answers: [
+                    "Près de la source",
+                    "Près de la destination",
+                    "Sur le routeur central",
+                    "Sur tous les routeurs"
+                ],
+                correct: 1,
+                explanation: "Une ACL standard filtre uniquement l'IP source. On la place près de la DESTINATION pour éviter de bloquer du trafic légitime vers d'autres destinations."
+            },
+            {
+                id: 23,
+                question: "Où doit-on placer une ACL étendue Cisco ?",
+                answers: [
+                    "Près de la source",
+                    "Près de la destination",
+                    "Au milieu du réseau",
+                    "Uniquement sur le firewall"
+                ],
+                correct: 0,
+                explanation: "Une ACL étendue filtre source, destination, protocole et ports. On la place près de la SOURCE pour bloquer le trafic indésirable au plus tôt et économiser la bande passante."
+            },
+            {
+                id: 24,
+                question: "Comment les règles d'une ACL sont-elles évaluées ?",
+                answers: [
+                    "En parallèle, la plus restrictive gagne",
+                    "Séquentiellement, la première correspondance décide",
+                    "Aléatoirement pour plus de sécurité",
+                    "De la plus permissive à la plus restrictive"
+                ],
+                correct: 1,
+                explanation: "Les ACL sont évaluées SÉQUENTIELLEMENT de haut en bas. Dès qu'une règle correspond, la décision est prise. Il faut donc mettre les règles spécifiques AVANT les génériques."
+            },
+
+            // SECTION 7: IDS/IPS
+            {
+                id: 25,
+                question: "Quelle est la différence principale entre un IDS et un IPS ?",
+                answers: [
+                    "L'IDS est plus rapide",
+                    "L'IDS détecte seulement, l'IPS détecte ET bloque",
+                    "L'IPS ne fonctionne qu'avec Linux",
+                    "L'IDS analyse le trafic chiffré"
+                ],
+                correct: 1,
+                explanation: "IDS (Intrusion Detection System) = alerte seulement. IPS (Intrusion Prevention System) = alerte + blocage actif. L'IPS est en coupure sur le flux, l'IDS en miroir."
+            },
+            {
+                id: 26,
+                question: "Quel est le risque principal d'un IPS mal configuré ?",
+                answers: [
+                    "Il consomme trop de mémoire",
+                    "Les faux positifs peuvent bloquer du trafic légitime",
+                    "Il ne détecte pas les virus",
+                    "Il ralentit le réseau de 50%"
+                ],
+                correct: 1,
+                explanation: "Un IPS bloque activement. Un faux positif (trafic légitime détecté comme attaque) coupe le service ! C'est pourquoi on démarre souvent en mode IDS avant de passer en IPS."
+            },
+            {
+                id: 27,
+                question: "Que signifie NIDS ?",
+                answers: [
+                    "New Intrusion Detection System",
+                    "Network-based Intrusion Detection System",
+                    "Node Intrusion Defense System",
+                    "National Internet Defense Standard"
+                ],
+                correct: 1,
+                explanation: "NIDS = Network-based IDS, analyse le trafic réseau. Par opposition à HIDS (Host-based) qui surveille une machine spécifique."
+            },
+
+            // SECTION 8: PROXY
+            {
+                id: 28,
+                question: "Quel est le rôle d'un Forward Proxy ?",
+                answers: [
+                    "Protéger les serveurs web internes",
+                    "Permettre aux clients internes d'accéder à Internet via un intermédiaire",
+                    "Équilibrer la charge entre serveurs",
+                    "Chiffrer tout le trafic"
+                ],
+                correct: 1,
+                explanation: "Un Forward Proxy se place entre les clients LAN et Internet. Il cache les IP internes, peut filtrer les URL, authentifier les utilisateurs et mettre en cache."
+            },
+            {
+                id: 29,
+                question: "Quel est le rôle d'un Reverse Proxy ?",
+                answers: [
+                    "Permettre aux employés de naviguer sur Internet",
+                    "Protéger et exposer des serveurs internes vers Internet",
+                    "Bloquer tous les téléchargements",
+                    "Accélérer les requêtes DNS"
+                ],
+                correct: 1,
+                explanation: "Un Reverse Proxy se place devant les serveurs (DMZ). Il cache leur vraie IP, répartit la charge, peut terminer SSL et filtrer les attaques web (WAF)."
+            },
+            {
+                id: 30,
+                question: "Quel port est typiquement utilisé par un proxy HTTP ?",
+                answers: [
+                    "80",
+                    "443",
+                    "3128",
+                    "8080"
+                ],
+                correct: 2,
+                explanation: "Le port 3128 est le port par défaut de Squid, le proxy HTTP le plus répandu. 8080 est aussi courant pour les proxies."
+            },
+
+            // SECTION 9: ATTAQUES
+            {
+                id: 31,
+                question: "Comment fonctionne une attaque par réflexion/amplification ?",
+                answers: [
+                    "En envoyant des virus via email",
+                    "En usurpant l'IP de la victime pour que des serveurs tiers lui répondent massivement",
+                    "En volant des mots de passe",
+                    "En modifiant les tables de routage"
+                ],
+                correct: 1,
+                explanation: "L'attaquant envoie des requêtes à des serveurs (DNS, NTP) avec l'IP source = IP victime. Les réponses (souvent plus grosses) submergent la victime = DDoS amplifié."
+            },
+            {
+                id: 32,
+                question: "Comment iptables peut-il limiter les attaques SYN flood ?",
+                answers: [
+                    "En bloquant tout le trafic TCP",
+                    "En limitant le nombre de paquets SYN par seconde",
+                    "En chiffrant les paquets SYN",
+                    "En désactivant TCP"
+                ],
+                correct: 1,
+                explanation: "Avec -m limit on limite le débit de SYN acceptés (ex: 10/s). Au-delà, les paquets sont DROP, protégeant contre l'épuisement des connexions semi-ouvertes."
+            },
+            {
+                id: 33,
+                question: "Qu'est-ce qu'un scan XMAS ?",
+                answers: [
+                    "Un scan lancé uniquement en décembre",
+                    "Un scan avec tous les flags TCP activés (FIN+URG+PSH)",
+                    "Un scan qui affiche des sapins dans les logs",
+                    "Un scan qui utilise le protocole XMAS"
+                ],
+                correct: 1,
+                explanation: "Le scan XMAS envoie des paquets avec les flags FIN, URG et PSH activés (comme un sapin illuminé). Cette combinaison est invalide et permet de détecter des ports ouverts."
+            },
+            {
+                id: 34,
+                question: "Comment bloquer le spoofing d'adresses privées (RFC1918) sur l'interface WAN ?",
+                answers: [
+                    "Bloquer tout le trafic entrant",
+                    "Dropper les paquets avec source 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 sur eth0",
+                    "Activer le chiffrement SSL",
+                    "Utiliser uniquement IPv6"
+                ],
+                correct: 1,
+                explanation: "Les adresses RFC1918 (10.x, 172.16-31.x, 192.168.x) sont privées et ne doivent JAMAIS arriver d'Internet. Les dropper sur l'interface WAN est une règle anti-spoofing basique."
+            },
+            {
+                id: 35,
+                question: "Qu'est-ce qu'un scan NULL ?",
+                answers: [
+                    "Un scan qui n'envoie rien",
+                    "Un scan TCP avec aucun flag activé",
+                    "Un scan qui cible l'adresse 0.0.0.0",
+                    "Un scan qui retourne null"
+                ],
+                correct: 1,
+                explanation: "Un scan NULL envoie des paquets TCP sans aucun flag (ALL NONE). C'est une combinaison invalide qui permet de contourner certains firewalls basiques."
+            },
+
+            // SECTION 10: ARCHITECTURE
+            {
+                id: 36,
+                question: "Qu'est-ce qu'une DMZ ?",
+                answers: [
+                    "Un réseau totalement isolé sans accès Internet",
+                    "Une zone tampon entre Internet et le LAN pour les services exposés",
+                    "Le réseau des administrateurs",
+                    "Un protocole de sécurité"
+                ],
+                correct: 1,
+                explanation: "La DMZ (Demilitarized Zone) héberge les services accessibles depuis Internet (web, mail, DNS public) tout en protégeant le LAN interne."
+            },
+            {
+                id: 37,
+                question: "Pourquoi la règle 'DMZ → LAN' doit-elle être interdite ?",
+                answers: [
+                    "Pour économiser la bande passante",
+                    "Parce que la DMZ est exposée et compromise, elle ne doit pas accéder au LAN",
+                    "Pour des raisons de licence",
+                    "C'est uniquement une recommandation optionnelle"
+                ],
+                correct: 1,
+                explanation: "Si un serveur DMZ est compromis (exposé à Internet), il ne doit pas pouvoir attaquer le LAN interne. C'est un principe critique de cloisonnement."
+            },
+            {
+                id: 38,
+                question: "Qu'est-ce qu'un bastion (PAM) ?",
+                answers: [
+                    "Un serveur de fichiers ultra-rapide",
+                    "Une machine ultra-sécurisée servant de point d'accès unique pour l'administration",
+                    "Un type de firewall",
+                    "Un protocole d'authentification"
+                ],
+                correct: 1,
+                explanation: "Le bastion (PAM = Privileged Access Management) est le point d'entrée unique pour administrer l'infrastructure. Il trace toutes les actions et ne transmet pas les vrais credentials."
+            },
+
+            // SECTION 11: ERREURS CLASSIQUES
+            {
+                id: 39,
+                question: "Quelle erreur classique rend le DNAT inopérant ?",
+                answers: [
+                    "Oublier de redémarrer le firewall",
+                    "Oublier la règle FORWARD correspondante",
+                    "Utiliser la mauvaise table",
+                    "Ne pas mettre de commentaire"
+                ],
+                correct: 1,
+                explanation: "DNAT seul ne suffit pas ! Il faut AUSSI une règle FORWARD pour autoriser le paquet (maintenant avec sa nouvelle destination) à traverser le firewall."
+            },
+            {
+                id: 40,
+                question: "Que se passe-t-il si on met une règle DROP générique AVANT les règles spécifiques ?",
+                answers: [
+                    "Rien, iptables optimise automatiquement",
+                    "Tout le trafic est bloqué, les règles spécifiques ne sont jamais atteintes",
+                    "Le firewall redémarre",
+                    "Les règles spécifiques ont priorité"
+                ],
+                correct: 1,
+                explanation: "Les règles iptables sont évaluées séquentiellement. Si DROP est en premier, tout est bloqué et les règles ACCEPT qui suivent ne sont jamais atteintes."
+            },
+            {
+                id: 41,
+                question: "Pourquoi faut-il toujours accepter le loopback (lo) ?",
+                answers: [
+                    "Pour des raisons de performance",
+                    "Parce que de nombreux services locaux communiquent via 127.0.0.1",
+                    "C'est optionnel",
+                    "Uniquement pour les serveurs DNS"
+                ],
+                correct: 1,
+                explanation: "L'interface loopback (lo) permet aux processus locaux de communiquer entre eux via 127.0.0.1. La bloquer casse de nombreux services système."
+            },
+            {
+                id: 42,
+                question: "Quelle affirmation est FAUSSE concernant le NAT ?",
+                answers: [
+                    "SNAT modifie l'adresse source",
+                    "DNAT modifie l'adresse destination",
+                    "NAT remplace complètement un firewall",
+                    "MASQUERADE est adapté aux IP dynamiques"
+                ],
+                correct: 2,
+                explanation: "NAT cache les IP internes mais ne remplace PAS un firewall ! Il ne filtre pas les attaques, ne fait pas d'inspection de contenu. C'est une protection partielle seulement."
+            },
+
+            // SECTION 12: COMMANDES IPTABLES
+            {
+                id: 43,
+                question: "Que fait la commande <code>iptables -F</code> ?",
+                answers: [
+                    "Affiche les règles (Full display)",
+                    "Vide toutes les règles des chaînes (Flush)",
+                    "Active le firewall",
+                    "Formate la table"
+                ],
+                correct: 1,
+                explanation: "-F (Flush) vide toutes les règles de toutes les chaînes. Attention : si la politique par défaut est DROP et qu'on flush, tout le trafic est bloqué !"
+            },
+            {
+                id: 44,
+                question: "Que fait <code>iptables -P INPUT DROP</code> ?",
+                answers: [
+                    "Supprime la chaîne INPUT",
+                    "Définit la politique par défaut de INPUT à DROP",
+                    "Ajoute une règle DROP à INPUT",
+                    "Affiche les règles INPUT"
+                ],
+                correct: 1,
+                explanation: "-P (Policy) définit la politique par défaut. DROP signifie que tout paquet non explicitement accepté par une règle sera silencieusement rejeté."
+            },
+            {
+                id: 45,
+                question: "Quelle option iptables spécifie l'interface ENTRANTE ?",
+                answers: [
+                    "-o",
+                    "-s",
+                    "-i",
+                    "-d"
+                ],
+                correct: 2,
+                explanation: "-i (input interface) spécifie l'interface d'entrée du paquet. -o (output) est pour l'interface de sortie. -s/-d sont pour les adresses source/destination."
+            },
+            {
+                id: 46,
+                question: "Quelle est la différence entre DROP et REJECT ?",
+                answers: [
+                    "DROP est plus rapide",
+                    "DROP supprime silencieusement, REJECT envoie un message d'erreur",
+                    "REJECT ne fonctionne qu'avec UDP",
+                    "Aucune différence"
+                ],
+                correct: 1,
+                explanation: "DROP supprime le paquet silencieusement (l'émetteur ne sait pas ce qui s'est passé). REJECT envoie un message ICMP d'erreur, révélant l'existence du firewall."
+            },
+            {
+                id: 47,
+                question: "Que fait <code>-m multiport --dports 80,443</code> ?",
+                answers: [
+                    "Bloque les ports 80 et 443",
+                    "Permet de spécifier plusieurs ports destination dans une seule règle",
+                    "Multiplie le port par 2",
+                    "Active le mode multi-protocole"
+                ],
+                correct: 1,
+                explanation: "Le module multiport permet de lister plusieurs ports (ex: 80,443) dans une seule règle au lieu d'écrire deux règles séparées."
+            },
+
+            // SECTION 13: SCÉNARIOS PRATIQUES
+            {
+                id: 48,
+                question: "Un client LAN veut accéder à un serveur web en DMZ. Quelle chaîne iptables est concernée ?",
+                answers: [
+                    "INPUT (paquet pour le firewall)",
+                    "OUTPUT (paquet du firewall)",
+                    "FORWARD (paquet traverse le firewall)",
+                    "PREROUTING"
+                ],
+                correct: 2,
+                explanation: "Le paquet va du LAN à la DMZ EN TRAVERSANT le firewall (il n'est pas destiné au firewall lui-même). C'est donc la chaîne FORWARD."
+            },
+            {
+                id: 49,
+                question: "Un administrateur veut se connecter en SSH au firewall depuis le LAN. Quelle chaîne ?",
+                answers: [
+                    "INPUT",
+                    "OUTPUT",
+                    "FORWARD",
+                    "PREROUTING"
+                ],
+                correct: 0,
+                explanation: "Le paquet SSH est DESTINÉ au firewall lui-même (port 22 du firewall). C'est donc la chaîne INPUT."
+            },
+            {
+                id: 50,
+                question: "Le firewall doit envoyer des logs à un serveur syslog externe. Quelle chaîne ?",
+                answers: [
+                    "INPUT",
+                    "OUTPUT",
+                    "FORWARD",
+                    "POSTROUTING"
+                ],
+                correct: 1,
+                explanation: "Le paquet est ÉMIS par le firewall vers un serveur externe. C'est donc la chaîne OUTPUT."
+            },
+            {
+                id: 51,
+                question: "Comment autoriser le ping (ICMP echo) entrant avec limitation ?",
+                answers: [
+                    "iptables -A INPUT -p icmp -j ACCEPT",
+                    "iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/s -j ACCEPT",
+                    "iptables -A INPUT -p icmp -j DROP",
+                    "iptables -A OUTPUT -p icmp -j ACCEPT"
+                ],
+                correct: 1,
+                explanation: "On utilise --icmp-type echo-request pour cibler les ping, et -m limit pour limiter à 1/s, évitant les attaques par flood ICMP."
+            },
+            {
+                id: 52,
+                question: "Quelle règle protège contre les connexions SSH trop fréquentes (brute force) ?",
+                answers: [
+                    "Bloquer tout SSH",
+                    "Utiliser le module recent pour limiter les tentatives par IP",
+                    "Changer le port SSH",
+                    "Désactiver SSH"
+                ],
+                correct: 1,
+                explanation: "Le module 'recent' permet de compter les connexions par IP et bloquer celles qui dépassent un seuil (ex: 4 tentatives en 60s)."
+            },
+
+            // SECTION 14: CONCEPTS AVANCÉS
+            {
+                id: 53,
+                question: "Que signifie le flag ASSURED dans conntrack ?",
+                answers: [
+                    "La connexion est chiffrée",
+                    "Un vrai échange bidirectionnel de données a été confirmé",
+                    "La connexion est prioritaire",
+                    "Le paquet a été authentifié"
+                ],
+                correct: 1,
+                explanation: "ASSURED signifie qu'un vrai échange applicatif bidirectionnel a eu lieu (pas juste SYN-ACK). La connexion est confirmée comme légitime."
+            },
+            {
+                id: 54,
+                question: "Pourquoi UDP est-il traité comme 'stateful' par conntrack alors qu'il est sans connexion ?",
+                answers: [
+                    "UDP utilise secrètement TCP",
+                    "Conntrack crée une pseudo-session basée sur les tuples IP/port",
+                    "Ce n'est pas le cas",
+                    "Uniquement pour le DNS"
+                ],
+                correct: 1,
+                explanation: "Bien qu'UDP n'ait pas de handshake, conntrack peut suivre les échanges basés sur le tuple (IP src, port src, IP dst, port dst) pour créer une pseudo-session."
+            },
+            {
+                id: 55,
+                question: "Quelle table iptables permet de modifier les paquets (QoS, marquage) ?",
+                answers: [
+                    "filter",
+                    "nat",
+                    "mangle",
+                    "raw"
+                ],
+                correct: 2,
+                explanation: "La table 'mangle' permet de modifier les paquets : changer le TTL, marquer pour QoS, modifier les options IP, etc."
+            },
+            {
+                id: 56,
+                question: "À quoi sert la table 'raw' dans iptables ?",
+                answers: [
+                    "Filtrage des paquets bruts",
+                    "Traitement AVANT conntrack (ex: exclure certains flux du suivi)",
+                    "Analyse du contenu HTTP",
+                    "Chiffrement des paquets"
+                ],
+                correct: 1,
+                explanation: "La table 'raw' agit AVANT le système conntrack. On peut y marquer des paquets pour qu'ils ne soient pas suivis (NOTRACK), utile pour les serveurs très chargés."
+            },
+
+            // SECTION 15: PIÉGES D'EXAMEN
+            {
+                id: 57,
+                question: "L'affirmation 'Le firewall assure toute la sécurité du réseau' est :",
+                answers: [
+                    "Vraie, c'est son rôle",
+                    "Fausse, il faut une défense en profondeur avec plusieurs mécanismes",
+                    "Vraie si le firewall est bien configuré",
+                    "Dépend du budget"
+                ],
+                correct: 1,
+                explanation: "FAUX ! Un firewall n'est qu'UN élément parmi d'autres. La sécurité nécessite : FW + IDS/IPS + Proxy + Segmentation + PAM + Antivirus + Formation utilisateurs..."
+            },
+            {
+                id: 58,
+                question: "Vrai ou Faux : REJECT est préférable à DROP car plus 'poli'",
+                answers: [
+                    "Vrai, c'est plus professionnel",
+                    "Faux, DROP ne révèle rien sur l'existence du firewall",
+                    "Vrai, REJECT est standard RFC",
+                    "Ça dépend du protocole"
+                ],
+                correct: 1,
+                explanation: "En sécurité, DROP est souvent préféré car il ne révèle rien. REJECT confirme l'existence du firewall et du service, information utile à un attaquant."
+            },
+            {
+                id: 59,
+                question: "Le NAT offre-t-il une protection de sécurité ?",
+                answers: [
+                    "Oui, complète",
+                    "Oui, partielle (cache les IP) mais ne remplace pas un firewall",
+                    "Non, aucune",
+                    "Uniquement avec IPv6"
+                ],
+                correct: 1,
+                explanation: "Le NAT cache les adresses internes, ce qui offre une protection PARTIELLE (sécurité par obscurité). Mais il ne filtre pas les attaques et ne remplace pas un vrai firewall."
+            },
+            {
+                id: 60,
+                question: "Dans une architecture sécurisée, quelle zone ne doit JAMAIS initier de connexion vers le LAN ?",
+                answers: [
+                    "La zone ADMIN",
+                    "Le WAN",
+                    "La DMZ",
+                    "Toutes les réponses"
+                ],
+                correct: 2,
+                explanation: "La DMZ est exposée à Internet, donc potentiellement compromise. Elle ne doit JAMAIS pouvoir initier de connexion vers le LAN pour protéger les postes utilisateurs."
+            }
+        ];
+
+        // ============================================
+        // VARIABLES GLOBALES
+        // ============================================
+        let currentMode = 'series';          // 'series' ou 'infinite'
+        let currentQuestions = [];           // Questions de la série actuelle
+        let currentQuestionIndex = 0;        // Index dans la série
+        let wrongQuestions = [];             // Questions ratées à rejouer
+        let seriesNumber = 1;                // Numéro de série
+        let totalCorrect = 0;                // Total bonnes réponses
+        let totalWrong = 0;                  // Total mauvaises réponses
+        let seriesCorrect = 0;               // Bonnes réponses dans la série
+        let hasAnswered = false;             // A déjà répondu à la question courante
+        let shuffledAnswers = [];            // Réponses mélangées
+
+        // ============================================
+        // UTILITAIRES
+        // ============================================
+        
+        /**
+         * Mélange un tableau (Fisher-Yates)
+         */
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /**
+         * Sélectionne n questions aléatoires
+         */
+        function selectRandomQuestions(n) {
+            const shuffled = shuffle(questionsDB);
+            return shuffled.slice(0, n);
+        }
+
+        /**
+         * Mélange les réponses et retourne leur mapping
+         */
+        function shuffleAnswers(question) {
+            const indices = [0, 1, 2, 3];
+            const shuffledIndices = shuffle(indices);
+            return shuffledIndices.map(i => ({
+                text: question.answers[i],
+                originalIndex: i
+            }));
+        }
+
+        // ============================================
+        // AFFICHAGE
+        // ============================================
+
+        /**
+         * Affiche un écran et cache les autres
+         */
+        function showScreen(screenId) {
+            ['welcome-screen', 'quiz-screen', 'result-screen', 'victory-screen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        /**
+         * Met à jour les statistiques affichées
+         */
+        function updateStats() {
+            document.getElementById('stat-correct').textContent = totalCorrect;
+            document.getElementById('stat-wrong').textContent = totalWrong;
+            document.getElementById('stat-remaining').textContent = 
+                currentQuestions.length - currentQuestionIndex;
+            
+            // Progression
+            const progress = (currentQuestionIndex / currentQuestions.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = 
+                `Question ${currentQuestionIndex + 1}/${currentQuestions.length}`;
+            document.getElementById('series-info').textContent = 
+                currentMode === 'series' ? `Série ${seriesNumber}` : 'Mode Infini';
+        }
+
+        /**
+         * Affiche la question courante
+         */
+        function displayQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            shuffledAnswers = shuffleAnswers(question);
+            hasAnswered = false;
+
+            // Numéro de question
+            document.getElementById('question-number').textContent = 
+                `Question ${currentQuestionIndex + 1}`;
+
+            // Texte de la question
+            document.getElementById('question-text').innerHTML = question.question;
+
+            // Réponses
+            const answersContainer = document.getElementById('answers');
+            answersContainer.innerHTML = '';
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            shuffledAnswers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.innerHTML = `
+                    <span class="answer-letter">${letters[index]}</span>
+                    <span class="answer-text">${answer.text}</span>
+                `;
+                btn.onclick = () => checkAnswer(index);
+                answersContainer.appendChild(btn);
+            });
+
+            // Cacher le feedback et le bouton suivant
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            // Animation
+            document.getElementById('quiz-card').classList.remove('slideIn');
+            void document.getElementById('quiz-card').offsetWidth;
+            document.getElementById('quiz-card').classList.add('slideIn');
+
+            updateStats();
+        }
+
+        /**
+         * Vérifie la réponse sélectionnée
+         */
+        function checkAnswer(selectedIndex) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const question = currentQuestions[currentQuestionIndex];
+            const correctOriginalIndex = question.correct;
+            const selectedOriginalIndex = shuffledAnswers[selectedIndex].originalIndex;
+            const isCorrect = selectedOriginalIndex === correctOriginalIndex;
+
+            // Trouver l'index de la bonne réponse dans les réponses mélangées
+            const correctShuffledIndex = shuffledAnswers.findIndex(
+                a => a.originalIndex === correctOriginalIndex
+            );
+
+            // Mettre à jour les boutons
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add('incorrect', 'shake');
+                }
+                if (idx === correctShuffledIndex) {
+                    btn.classList.add('correct', 'pulse');
+                }
+            });
+
+            // Feedback
+            const feedback = document.getElementById('feedback');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+
+            feedback.classList.remove('hidden', 'correct', 'incorrect');
+            
+            if (isCorrect) {
+                feedback.classList.add('correct');
+                feedbackTitle.innerHTML = '✅ Correct !';
+                totalCorrect++;
+                seriesCorrect++;
+            } else {
+                feedback.classList.add('incorrect');
+                feedbackTitle.innerHTML = '❌ Incorrect';
+                totalWrong++;
+                wrongQuestions.push(question);
+            }
+            
+            feedbackExplanation.innerHTML = question.explanation;
+
+            // Afficher bouton suivant
+            document.getElementById('next-btn').classList.remove('hidden');
+
+            updateStats();
+        }
+
+        /**
+         * Passe à la question suivante
+         */
+        function nextQuestion() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex >= currentQuestions.length) {
+                // Fin de série
+                showSeriesResult();
+            } else {
+                displayQuestion();
+            }
+        }
+
+        /**
+         * Affiche le résultat de la série
+         */
+        function showSeriesResult() {
+            showScreen('result-screen');
+
+            const total = currentQuestions.length;
+            const score = seriesCorrect;
+            const percentage = Math.round((score / total) * 100);
+
+            document.getElementById('result-score').textContent = `${score}/${total}`;
+            document.getElementById('result-score').classList.toggle('perfect', score === total);
+
+            if (score === total) {
+                // Tout correct
+                if (currentMode === 'series') {
+                    showScreen('victory-screen');
+                    createConfetti();
+                } else {
+                    document.getElementById('result-icon').textContent = '🎯';
+                    document.getElementById('result-title').textContent = 'Série parfaite !';
+                    document.getElementById('result-message').textContent = 'Continuez votre entraînement !';
+                    document.getElementById('retry-info').classList.add('hidden');
+                    document.getElementById('continue-btn').textContent = 'Continuer →';
+                }
+            } else {
+                // Des erreurs
+                document.getElementById('result-icon').textContent = percentage >= 60 ? '👍' : '💪';
+                document.getElementById('result-title').textContent = 'Série terminée';
+                document.getElementById('result-message').textContent = 
+                    `Score : ${percentage}% - ${wrongQuestions.length} question(s) à revoir`;
+                
+                if (currentMode === 'series') {
+                    document.getElementById('retry-info').classList.remove('hidden');
+                    document.getElementById('retry-count').textContent = wrongQuestions.length;
+                    document.getElementById('continue-btn').textContent = 'Revoir les erreurs →';
+                } else {
+                    document.getElementById('retry-info').classList.add('hidden');
+                    document.getElementById('continue-btn').textContent = 'Nouvelle série →';
+                }
+            }
+        }
+
+        /**
+         * Continue le quiz (nouvelles questions ou erreurs)
+         */
+        function continueQuiz() {
+            if (currentMode === 'series' && wrongQuestions.length > 0) {
+                // Rejouer les erreurs
+                currentQuestions = shuffle(wrongQuestions);
+                wrongQuestions = [];
+                seriesNumber++;
+            } else {
+                // Nouvelle série
+                currentQuestions = selectRandomQuestions(5);
+                wrongQuestions = [];
+                if (currentMode === 'series') seriesNumber = 1;
+            }
+
+            currentQuestionIndex = 0;
+            seriesCorrect = 0;
+            showScreen('quiz-screen');
+            displayQuestion();
+        }
+
+        // ============================================
+        // DÉMARRAGE
+        // ============================================
+
+        /**
+         * Démarre le quiz dans le mode choisi
+         */
+        function startQuiz(mode) {
+            currentMode = mode;
+            currentQuestions = selectRandomQuestions(5);
+            currentQuestionIndex = 0;
+            wrongQuestions = [];
+            seriesNumber = 1;
+            totalCorrect = 0;
+            totalWrong = 0;
+            seriesCorrect = 0;
+
+            showScreen('quiz-screen');
+            displayQuestion();
+        }
+
+        /**
+         * Retour au menu principal
+         */
+        function backToMenu() {
+            showScreen('welcome-screen');
+        }
+
+        /**
+         * Animation confetti pour la victoire
+         */
+        function createConfetti() {
+            const emojis = ['🎉', '🎊', '⭐', '✨', '🏆', '🔥'];
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = Math.random() * 100 + 'vh';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 1000);
+                }, i * 100);
+            }
+        }
+
+        // Initialisation
+        showScreen('welcome-screen');
+    </script>
+</body>
+</html>
